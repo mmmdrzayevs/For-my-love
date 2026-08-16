@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #ffd1dc, #ffb7c5);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            color: #8a1c4a;
+        }
+        
+        /* Password Modal (PIN Keypad) */
+        .password-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #2b2b31, #17171a);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+
+        .keypad-intro {
+            font-family: 'Dancing Script', cursive;
+            color: #e8c9ce;
+            font-size: 22px;
+            margin-bottom: 18px;
+            text-align: center;
+            opacity: 0.85;
+        }
+
+        .keypad-panel {
+            position: relative;
+            width: 290px;
+            background: linear-gradient(155deg, #9a959c, #6c676f 55%, #57525a);
+            border-radius: 26px;
+            padding: 22px 20px 26px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.25);
+            animation: bounceIn 0.9s forwards;
+        }
+
+        .keypad-panel.shake {
+            animation: shakePanel 0.5s;
+        }
+
+        .screw {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #3a3a3f;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5), 0 0.5px 0 rgba(255,255,255,0.2);
+        }
+        .screw.tl { top: 12px; left: 14px; }
+        .screw.tr { top: 12px; right: 14px; }
+        .screw.bl { bottom: 12px; left: 14px; }
+        .screw.br { bottom: 12px; right: 14px; }
+
+        .keypad-display {
+            background: #14100f;
+            border-radius: 10px;
+            padding: 14px 10px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+        }
+
+        .keypad-display span {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 20px;
+            letter-spacing: 3px;
+            color: #3fe3d4;
+            text-shadow: 0 0 8px #2fd8c8, 0 0 18px #2fd8c8;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .keypad-display.open span {
+            color: #ffe9a8;
+            text-shadow: 0 0 8px #ffd873, 0 0 18px #ffd873;
+        }
+
+        .keypad-display.denied span {
+            color: #ff6b6b;
+            text-shadow: 0 0 8px #ff4d4d, 0 0 18px #ff4d4d;
+        }
+
+        .keypad-leds {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 6px;
+            margin-bottom: 18px;
+        }
+
+        .led {
+            width: 46px;
+            height: 16px;
+            border-radius: 10px;
+            background: #2a2724;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .led.on-red {
+            background: #e0362f;
+            box-shadow: 0 0 10px #ff4d43, inset 0 0 4px rgba(255,255,255,0.4);
+        }
+
+        .led.on-green {
+            background: #35c95a;
+            box-shadow: 0 0 10px #4be07c, inset 0 0 4px rgba(255,255,255,0.4);
+        }
+
+        .keypad-scanner {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-left: 4px;
+        }
+
+        .signal-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 34px;
+        }
+
+        .signal-bars span {
+            display: block;
+            width: 7px;
+            background: #37d9cc;
+            border-radius: 2px;
+            box-shadow: 0 0 6px #2fd8c8;
+        }
+        .signal-bars span:nth-child(1) { height: 10px; }
+        .signal-bars span:nth-child(2) { height: 16px; }
+        .signal-bars span:nth-child(3) { height: 22px; }
+        .signal-bars span:nth-child(4) { height: 28px; }
+        .signal-bars span:nth-child(5) { height: 34px; }
+
+        .fingerprint-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #37d9cc;
+            border-radius: 8px;
+            padding: 6px;
+            box-shadow: 0 0 10px rgba(55,217,204,0.5), inset 0 0 8px rgba(55,217,204,0.25);
+        }
+
+        .fingerprint-box svg {
+            width: 30px;
+            height: 30px;
+            filter: drop-shadow(0 0 4px #2fd8c8);
+        }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .pin-dots .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #2a2724;
+            box-shadow: inset 0 0 3px rgba(0,0,0,0.7);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .pin-dots .dot.filled {
+            background: #37d9cc;
+            box-shadow: 0 0 8px #2fd8c8;
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .key-delete-row {
+            margin-top: 8px;
+        }
+
+        .key-delete {
+            width: 100%;
+            background: linear-gradient(160deg, #3a2320, #1c1210);
+            color: #ff9d94;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 0;
+            font-size: 15px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 3px rgba(0,0,0,0.5);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .key-delete:active, .key-delete.pressed {
+            transform: scale(0.97);
+            box-shadow: inset 0 0 8px rgba(255,109,97,0.6);
+        }
+
+        .key {
+            background: linear-gradient(160deg, #2e2b28, #131110);
+            color: #e9e2d8;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            font-size: 17px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 3px rgba(0,0,0,0.5);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .key:active, .key.pressed {
+            transform: scale(0.94);
+            box-shadow: inset 0 0 8px rgba(55,217,204,0.6);
+        }
+
+        @keyframes shakePanel {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        
+        /* Welcome Screen */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffd1dc, #ffb7c5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 99;
+            transition: opacity 0.8s ease;
+        }
+        
+        .welcome-message {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            color: #d81b60;
+            text-align: center;
+            animation: pulse 2s infinite, float 3s ease-in-out infinite;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Main Content */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+            margin-top: 50px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background: rgba(255, 255, 255, 0.7);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #d81b60;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-3px);
+        }
+        
+        .tab.active {
+            background: white;
+            color: #d81b60;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Love Letter Tab */
+        .letter {
+            padding: 20px;
+            background: #fff5f7;
+            border-radius: 15px;
+            border: 2px dashed #ffb7c5;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .letter h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: #d81b60;
+        }
+        
+        .letter-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        
+        .letter.expanded .letter-content {
+            max-height: 500px;
+        }
+        
+        /* Music Tab */
+        .song {
+            background: #f8e8ee;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(216, 27, 96, 0.08);
+            transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+            opacity: 0;
+            transform: translateY(14px);
+            animation: songIn 0.55s ease forwards;
+        }
+
+        .song:nth-child(1) { animation-delay: 0.05s; }
+        .song:nth-child(2) { animation-delay: 0.15s; }
+        .song:nth-child(3) { animation-delay: 0.25s; }
+        .song:nth-child(4) { animation-delay: 0.35s; }
+        .song:nth-child(5) { animation-delay: 0.45s; }
+
+        @keyframes songIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .song:hover {
+            box-shadow: 0 6px 16px rgba(216, 27, 96, 0.18);
+        }
+
+        .song.playing {
+            background: #f6c9db;
+            box-shadow: 0 8px 20px rgba(216, 27, 96, 0.3);
+        }
+
+        .song.song-error {
+            background: #f8e0e0;
+        }
+
+        .song.song-error .song-status {
+            color: #c62828;
+        }
+
+        .song.song-error .song-info p {
+            color: #c62828;
+        }
+
+        .song-main {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.2s ease;
+        }
+
+        .song-main:hover {
+            background: rgba(255,255,255,0.35);
+            transform: translateX(3px);
+        }
+
+        .song.song-error .song-main {
+            cursor: help;
+        }
+
+        .song-icon-wrap {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .song-icon-wrap::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(216,27,96,0.28), transparent 70%);
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .song.playing .song-icon-wrap::before {
+            opacity: 1;
+            transform: scale(1.5);
+            animation: ringPulse 1.6s ease-in-out infinite;
+        }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(1.3); opacity: 0.55; }
+            50% { transform: scale(1.7); opacity: 0.15; }
+        }
+
+        .song-icon {
+            font-size: 22px;
+            color: #d81b60;
+            transition: transform 0.35s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .song.playing .song-icon {
+            animation: pulse 1s infinite;
+        }
+
+        .eq-bars {
+            position: absolute;
+            bottom: 3px;
+            right: -2px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .song.playing .eq-bars {
+            opacity: 1;
+        }
+
+        .eq-bars span {
+            width: 2.5px;
+            background: #d81b60;
+            border-radius: 2px;
+            animation: eqBounce 0.9s ease-in-out infinite;
+        }
+
+        .eq-bars span:nth-child(1) { animation-delay: 0s; }
+        .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 3px; }
+            50% { height: 12px; }
+        }
+
+        .song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-info h4 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .song-info p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .song-status {
+            margin-left: auto;
+            font-size: 15px;
+            color: #d81b60;
+            font-weight: 600;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            transition: background 0.25s ease, transform 0.2s ease;
+        }
+
+        .song-main:hover .song-status {
+            background: rgba(216, 27, 96, 0.12);
+            transform: scale(1.08);
+        }
+
+        .music-hint {
+            color: #a56b7c;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        /* Seek + volume controls */
+        .song-controls {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            padding: 0 15px;
+            transition: max-height 0.4s ease, opacity 0.35s ease, padding 0.4s ease;
+        }
+
+        .song.playing .song-controls,
+        .song.controls-open .song-controls {
+            max-height: 120px;
+            opacity: 1;
+            padding: 0 15px 16px;
+        }
+
+        .song.song-error .song-controls {
+            display: none;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-row + .control-row {
+            margin-top: 8px;
+        }
+
+        .control-icon {
+            font-size: 14px;
+            color: #b3527a;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .time-label {
+            font-size: 11px;
+            color: #b3527a;
+            font-variant-numeric: tabular-nums;
+            width: 34px;
+            flex-shrink: 0;
+        }
+
+        .time-label.time-end {
+            text-align: right;
+        }
+
+        input[type="range"].seek-bar,
+        input[type="range"].volume-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 5px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #d81b60 0%, #fbdce7 0%);
+            outline: none;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+
+        input[type="range"].volume-bar {
+            max-width: 90px;
+        }
+
+        input[type="range"].seek-bar:hover,
+        input[type="range"].volume-bar:hover {
+            height: 7px;
+        }
+
+        input[type="range"].seek-bar::-webkit-slider-thumb,
+        input[type="range"].volume-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #d81b60;
+            box-shadow: 0 0 0 3px rgba(216, 27, 96, 0.18);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input[type="range"].seek-bar:active::-webkit-slider-thumb,
+        input[type="range"].volume-bar:active::-webkit-slider-thumb {
+            transform: scale(1.25);
+            box-shadow: 0 0 0 5px rgba(216, 27, 96, 0.25);
+        }
+
+        input[type="range"].seek-bar::-moz-range-thumb,
+        input[type="range"].volume-bar::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border: none;
+            border-radius: 50%;
+            background: #d81b60;
+            box-shadow: 0 0 0 3px rgba(216, 27, 96, 0.18);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].seek-bar::-moz-range-track,
+        input[type="range"].volume-bar::-moz-range-track {
+            height: 5px;
+            border-radius: 4px;
+            background: transparent;
+        }
+        
+        /* Notes Tab */
+        .note {
+            background: #fce4ec;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #d81b60;
+        }
+        
+        /* Gallery Tab */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .gallery-item {
+            border-radius: 10px;
+            overflow: hidden;
+            height: 200px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Decorative Elements */
+        .heart, .teddy-bear {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        
+        .heart {
+            color: #d81b60;
+            font-size: 24px;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .teddy-bear {
+            font-size: 32px;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        /* Animations */
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .welcome-message {
+                font-size: 36px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Modal (PIN Keypad) -->
+    <div class="password-modal" id="passwordModal">
+        <p class="keypad-intro">Doğum gün tarixin 🤍</p>
+        <div class="keypad-panel" id="keypadPanel">
+            <span class="screw tl"></span><span class="screw tr"></span>
+            <span class="screw bl"></span><span class="screw br"></span>
+
+            <div class="keypad-display" id="keypadDisplay"><span id="keypadDisplayText">CLOSE</span></div>
+
+            <div class="keypad-leds">
+                <div class="led on-red" id="ledStatus"></div>
+                <div class="led" id="ledAmber"></div>
+            </div>
+
+            <div class="keypad-scanner">
+                <div class="signal-bars">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="fingerprint-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#37d9cc" stroke-width="1.4">
+                        <path d="M12 2a7 7 0 0 0-7 7c0 3.5 1.5 6 3 8"/>
+                        <path d="M12 4a5 5 0 0 0-5 5c0 3 1.2 5 2.6 7"/>
+                        <path d="M12 6.5a2.6 2.6 0 0 0-2.6 2.6c0 2.7 1 4.3 2.1 6"/>
+                        <path d="M15.5 9a3.5 3.5 0 0 0-7 0c0 4 2 6.5 3.2 9"/>
+                        <path d="M17.5 8c.3.9.5 1.9.5 3 0 3-1 5.5-2.4 7.5"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="pin-dots" id="pinDots"></div>
+
+            <div class="keypad-grid" id="keypadGrid">
+                <button class="key" data-key="1">1</button>
+                <button class="key" data-key="2">2</button>
+                <button class="key" data-key="3">3</button>
+                <button class="key" data-key="4">4</button>
+                <button class="key" data-key="5">5</button>
+                <button class="key" data-key="6">6</button>
+                <button class="key" data-key="7">7</button>
+                <button class="key" data-key="8">8</button>
+                <button class="key" data-key="9">9</button>
+                <button class="key" data-key="clear">*</button>
+                <button class="key" data-key="0">0</button>
+                <button class="key" data-key="ok">#</button>
+            </div>
+            <div class="key-delete-row">
+                <button class="key-delete" id="deleteKey" data-key="delete">Sil ◀</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <h1 class="welcome-message">Xoş gəldin, sənin üçün hazırladım bunu</h1>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container" id="mainContent" style="display: none;">
+        <div class="tabs">
+            <button class="tab active" data-tab="love-letter">
+                <span>❤️</span> Məktub
+            </button>
+            <button class="tab" data-tab="music">
+                <span>🎵</span> Mahnılar
+            </button>
+            <button class="tab" data-tab="notes">
+                <span>📝</span> Qeydlər
+            </button>
+            <button class="tab" data-tab="gallery">
+                <span>🌷</span> Qalereya
+            </button>
+        </div>
+        
+        <div class="content-area">
+            <!-- Love Letter Tab -->
+            <div class="tab-content active" id="love-letter">
+                <h2>Canım</h2>
+                <div class="letter" id="loveLetter">
+                    <div class="letter-header">
+                        <h3>Sənə bir neçə söz</h3>
+                        <span>👇 Açmaq üçün klikləyin</span>
+                    </div>
+                    <div class="letter-content">
+                        <p>Salam, günəşim.</p>
+                        <p>Bunu yazmaq üçün neçə dəfə oturdum, hər dəfə sözlər az gəldi. Bilirsən, sənin adi bir mesajın belə günümü dəyişdirə bilir — bunu heç vaxt sənə açıq deməmişəm, amma indi burda yazılı qalsın.</p>
+                        <p>Gülüşünü xatırlayıram ən yorğun günlərimdə, danışığını xatırlayıram susduğum anlarda. Bəzən elə şeylərə görə darıxıram ki, özüm də təəccüblənirəm — səsinin tonuna, mesaj yazma tərzinə, hətta bizim mənasız zarafatlarımıza belə.</p>
+                        <p>Bunu sənə sürpriz etmək istədim, sadəcə "sevirəm" demək əvəzinə. Çünki bəzən sözlər azdır, amma bunu hazırlamaq üçün sərf etdiyim vaxt bəlkə bir az da yaxşı izah edər.</p>
+                        <p>Harda olursan ol, nə qədər uzaqda olsaq da — bil ki fikrimdəsən.</p>
+                        <p>Səni sevən, SƏİD😊</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Music Tab -->
+            <div class="tab-content" id="music">
+                <h2>Səni xatırladan mahnılar</h2>
+                <p class="music-hint">🎧 Mahnının üstünə klikləyin, çalınsın</p>
+
+                <div class="song" data-src="music/I Will Always Love You.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>I Will Always Love You</h4>
+                            <p>Whitney Houston ---> English music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/I Will Always Love You.mp3"></audio>
+                </div>
+
+                <div class="song" data-src="music/Say You Won't Let Go.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Say You Won't Let Go</h4>
+                            <p>James Arthur ---> English music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Say You Won't Let Go.mp3"></audio>
+                </div>
+
+                <div class="song" data-src="music/Perfect.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Perfect</h4>
+                            <p>Ed Sheeran ---> English music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Perfect.mp3"></audio>
+                </div>
+
+                <div class="song" data-src="music/All of Me.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>All of Me</h4>
+                            <p>John Legend ---> English music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/All of Me.mp3"></audio>
+                </div>
+				
+                <div class="song" data-src="music/Aşka Yürek Gerek.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Aşka Yürek Gerek</h4>
+                            <p>Mustafa Sandal ---> Turkish music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Aşka Yürek Gerek.mp3"></audio>
+                </div>				
+
+                <div class="song" data-src="music/Götür Beni Gittiğin Yere.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Götür Beni Gittiğin Yere</h4>
+                            <p>EMRAH ---> Turkish music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Götür Beni Gittiğin Yere.mp3"></audio>
+                </div>
+
+                <div class="song" data-src="music/Olmazlara Vuruluyorum.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Olmazlara Vuruluyorum</h4>
+                            <p>Mert Demir, Duygu Edis ---> Turkish music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Olmazlara Vuruluyorum.mp3"></audio>
+                </div>
+
+                <div class="song" data-src="music/Yaman Kövrəyəm.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Yaman Kövrəyəm</h4>
+                            <p>Gülyanaq Məmmədova ---> Azerbaijan music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Yaman Kövrəyəm.mp3"></audio>
+                </div>	
+
+                <div class="song" data-src="music/Zülmet.mp3">
+                    <div class="song-main">
+                        <div class="song-icon-wrap">
+                            <div class="song-icon">🎵</div>
+                            <div class="eq-bars"><span></span><span></span><span></span></div>
+                        </div>
+                        <div class="song-info">
+                            <h4>Zülmet</h4>
+                            <p>Babek Nur ---> Azerbaijan music</p>
+                        </div>
+                        <span class="song-status">▶</span>
+                    </div>
+                    <div class="song-controls">
+                        <div class="control-row">
+                            <span class="time-label time-current">0:00</span>
+                            <input type="range" class="seek-bar" min="0" max="100" value="0" step="0.1">
+                            <span class="time-label time-end">0:00</span>
+                        </div>
+                        <div class="control-row">
+                            <span class="control-icon volume-icon">🔊</span>
+                            <input type="range" class="volume-bar" min="0" max="100" value="80" step="1">
+                        </div>
+                    </div>
+                    <audio class="song-audio" src="music/Zülmet.mp3"></audio>
+                </div>				
+				
+            </div>
+            
+            <!-- Notes Tab -->
+            <div class="tab-content" id="notes">
+                <h2>Balaca xatırlatmalar</h2>
+                <div class="note">
+                    <p>Özünə yaxşı bax, mənim üçün ✨</p>
+                </div>
+                <div class="note">
+                    <p>Vaxtında ye, vaxtında yat 🙂</p>
+                </div>
+                <div class="note">
+                    <p>Yorulanda mənə yaz, gecə olsa belə</p>
+                </div>
+                <div class="note">
+                    <p>Sən mənimsən, həmişə elə qalacaq</p>
+                </div>
+            </div>
+            
+            <!-- Gallery Tab -->
+            <div class="tab-content" id="gallery">
+                <h2>Flowers for you</h2>
+                <div class="gallery">
+                    <div class="gallery-item">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1eaad721-3375-4d97-a5fa-cbf8a87d60b8.png" alt="Bouquet of delicate pink roses with soft green leaves">
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/73632299-5dde-4ded-805a-88a7dcb4b5e4.png" alt="Beautiful pink tulips in a glass vase with morning dew">
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e9890063-b481-46f6-97a1-9fc753211e19.png" alt="Fluffy pink peony flowers with lush foliage">
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4bc3dffd-4971-4223-b7e4-3699d2b97bbe.png" alt="Branch of pink cherry blossoms against a blue sky">
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d0daff3c-1751-492b-9b74-de28ac48d384.png" alt="Cluster of light pink carnations with delicate petals">
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/51f3ca74-2471-403f-bb99-751536acd7d9.png" alt="Vibrant pink azalea flowers covering a garden bush">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Decorative elements -->
+    <div class="heart" style="top: 10%; left: 5%;">❤️</div>
+    <div class="heart" style="top: 20%; right: 10%;">❤️</div>
+    <div class="heart" style="bottom: 15%; left: 15%;">❤️</div>
+    <div class="teddy-bear" style="top: 30%; left: 10%;">🧸</div>
+    <div class="teddy-bear" style="bottom: 10%; right: 5%;">🧸</div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // PIN Keypad
+            const passwordModal = document.getElementById('passwordModal');
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const mainContent = document.getElementById('mainContent');
+            const keypadPanel = document.getElementById('keypadPanel');
+            const keypadDisplay = document.getElementById('keypadDisplay');
+            const keypadDisplayText = document.getElementById('keypadDisplayText');
+            const pinDots = document.getElementById('pinDots');
+            const keypadGrid = document.getElementById('keypadGrid');
+            const ledStatus = document.getElementById('ledStatus');
+            const ledAmber = document.getElementById('ledAmber');
+
+            const CORRECT_PIN = '13122006';
+            let enteredPin = '';
+            let locked = false;
+
+            // Build the 8 pin dots
+            for (let i = 0; i < CORRECT_PIN.length; i++) {
+                const dot = document.createElement('span');
+                dot.classList.add('dot');
+                pinDots.appendChild(dot);
+            }
+            const dotEls = pinDots.querySelectorAll('.dot');
+
+            function updateDots() {
+                dotEls.forEach((dot, i) => {
+                    dot.classList.toggle('filled', i < enteredPin.length);
+                });
+            }
+
+            function resetPin() {
+                enteredPin = '';
+                updateDots();
+            }
+
+            function denyAccess() {
+                locked = true;
+                keypadDisplay.classList.add('denied');
+                keypadDisplayText.textContent = 'SƏHV KOD';
+                keypadPanel.classList.add('shake');
+                ledStatus.classList.add('on-red');
+
+                setTimeout(() => {
+                    keypadPanel.classList.remove('shake');
+                    keypadDisplay.classList.remove('denied');
+                    keypadDisplayText.textContent = 'CLOSE';
+                    resetPin();
+                    locked = false;
+                }, 900);
+            }
+
+            function grantAccess() {
+                locked = true;
+                keypadDisplay.classList.add('open');
+                keypadDisplayText.textContent = 'OPEN';
+                ledStatus.classList.remove('on-red');
+                ledStatus.classList.add('on-green');
+                ledAmber.classList.add('on-green');
+
+                setTimeout(() => {
+                    passwordModal.style.opacity = '0';
+                    setTimeout(() => {
+                        passwordModal.style.display = 'none';
+                        welcomeScreen.style.display = 'flex';
+
+                        setTimeout(() => {
+                            welcomeScreen.style.opacity = '0';
+                            setTimeout(() => {
+                                welcomeScreen.style.display = 'none';
+                                mainContent.style.display = 'block';
+                            }, 800);
+                        }, 2500);
+                    }, 500);
+                }, 700);
+            }
+
+            keypadGrid.addEventListener('click', function(e) {
+                const btn = e.target.closest('.key');
+                if (!btn || locked) return;
+
+                btn.classList.add('pressed');
+                setTimeout(() => btn.classList.remove('pressed'), 120);
+
+                const key = btn.getAttribute('data-key');
+
+                if (key === 'clear') {
+                    resetPin();
+                    return;
+                }
+
+                if (key === 'ok') {
+                    if (enteredPin.length === CORRECT_PIN.length) {
+                        enteredPin === CORRECT_PIN ? grantAccess() : denyAccess();
+                    }
+                    return;
+                }
+
+                if (enteredPin.length < CORRECT_PIN.length) {
+                    enteredPin += key;
+                    updateDots();
+
+                    if (enteredPin.length === CORRECT_PIN.length) {
+                        setTimeout(() => {
+                            enteredPin === CORRECT_PIN ? grantAccess() : denyAccess();
+                        }, 250);
+                    }
+                }
+            });
+
+            // Delete (backspace) button - removes the last digit
+            const deleteKey = document.getElementById('deleteKey');
+            deleteKey.addEventListener('click', function() {
+                if (locked) return;
+                deleteKey.classList.add('pressed');
+                setTimeout(() => deleteKey.classList.remove('pressed'), 120);
+
+                enteredPin = enteredPin.slice(0, -1);
+                updateDots();
+            });
+
+            // Allow physical number keys too
+            document.addEventListener('keydown', function(e) {
+                if (passwordModal.style.display === 'none' || locked) return;
+                if (e.key >= '0' && e.key <= '9') {
+                    keypadGrid.querySelector(`[data-key="${e.key}"]`)?.click();
+                } else if (e.key === 'Backspace') {
+                    deleteKey.click();
+                } else if (e.key === 'Escape') {
+                    resetPin();
+                } else if (e.key === 'Enter') {
+                    keypadGrid.querySelector('[data-key="ok"]')?.click();
+                }
+            });
+            
+            // Tab switching
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === targetTab) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Songs - click to play/pause, plus seek + volume sliders
+            function formatTime(sec) {
+                if (!isFinite(sec) || isNaN(sec)) return '0:00';
+                const m = Math.floor(sec / 60);
+                const s = Math.floor(sec % 60);
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            function paintRange(input) {
+                const min = parseFloat(input.min) || 0;
+                const max = parseFloat(input.max) || 100;
+                const pct = max > min ? ((input.value - min) / (max - min)) * 100 : 0;
+                input.style.background = 'linear-gradient(to right, #d81b60 ' + pct + '%, #fbdce7 ' + pct + '%)';
+            }
+
+            function volumeIconFor(vol) {
+                if (vol <= 0) return '🔇';
+                if (vol < 40) return '🔈';
+                if (vol < 75) return '🔉';
+                return '🔊';
+            }
+
+            const songs = document.querySelectorAll('.song');
+            songs.forEach(song => {
+                const main = song.querySelector('.song-main');
+                const audio = song.querySelector('.song-audio');
+                const status = song.querySelector('.song-status');
+                const originalSrc = audio.getAttribute('src');
+                const seekBar = song.querySelector('.seek-bar');
+                const volumeBar = song.querySelector('.volume-bar');
+                const timeCurrent = song.querySelector('.time-current');
+                const timeEnd = song.querySelector('.time-end');
+                const volumeIcon = song.querySelector('.volume-icon');
+                let isScrubbing = false;
+
+                audio.volume = (parseFloat(volumeBar.value) || 80) / 100;
+                paintRange(volumeBar);
+                paintRange(seekBar);
+
+                // If the browser can't even load the file, mark it clearly
+                // instead of failing silently. This is the #1 way to see
+                // WHY a song isn't playing (wrong name, wrong folder, wrong
+                // extension, double extension like "Song.mp3.mp3", etc.)
+                audio.addEventListener('error', function() {
+                    song.classList.add('song-error');
+                    song.classList.remove('playing');
+                    status.textContent = '⚠';
+                    song.title = 'Tapılmadı: "' + originalSrc + '". "music" qovluğunun index.html ilə yanaşı olduğuna və fayl adının (böyük/kiçik hərf, boşluq, uzantı) tam eyni olduğuna əmin ol.';
+                    console.error('[Mahnı yüklənmədi] Gözlənilən yol: ' + originalSrc + ' — bu faylın "music" qovluğunda, tam bu adla olduğunu yoxla (uzantını gizlətmə aktivdirsə iki dəfə .mp3 əlavə olunmuş ola bilər).');
+                });
+
+                audio.addEventListener('loadedmetadata', function() {
+                    seekBar.max = audio.duration || 0;
+                    timeEnd.textContent = formatTime(audio.duration);
+                });
+
+                audio.addEventListener('timeupdate', function() {
+                    if (isScrubbing) return;
+                    seekBar.value = audio.currentTime;
+                    paintRange(seekBar);
+                    timeCurrent.textContent = formatTime(audio.currentTime);
+                });
+
+                main.addEventListener('click', function() {
+                    if (song.classList.contains('song-error')) {
+                        alert('Bu mahnı tapılmadı:\n' + originalSrc + '\n\n"music" qovluğunun index.html faylı ilə eyni qovluqda olduğuna və fayl adının tam uyğun gəldiyinə (boşluqlar, apostrof, uzantı) əmin ol.');
+                        return;
+                    }
+
+                    const isPlaying = song.classList.contains('playing');
+
+                    // Stop every other song first
+                    songs.forEach(other => {
+                        if (other !== song) {
+                            other.classList.remove('playing');
+                            other.classList.remove('controls-open');
+                            other.querySelector('.song-status').textContent = '▶';
+                            other.querySelector('.song-audio').pause();
+                        }
+                    });
+
+                    if (isPlaying) {
+                        audio.pause();
+                        song.classList.remove('playing');
+                        status.textContent = '▶';
+                    } else {
+                        audio.play().then(() => {
+                            song.classList.add('playing');
+                            status.textContent = '❚❚';
+                        }).catch((err) => {
+                            song.classList.add('song-error');
+                            status.textContent = '⚠';
+                            console.error('[Mahnı çalınmadı] ' + originalSrc + ' — ' + err);
+                        });
+                    }
+                });
+
+                audio.addEventListener('ended', function() {
+                    song.classList.remove('playing');
+                    status.textContent = '▶';
+                });
+
+                // Seek bar: drag to jump to any point in the song
+                seekBar.addEventListener('mousedown', () => { isScrubbing = true; });
+                seekBar.addEventListener('touchstart', () => { isScrubbing = true; });
+
+                seekBar.addEventListener('input', function() {
+                    paintRange(seekBar);
+                    timeCurrent.textContent = formatTime(seekBar.value);
+                });
+
+                function commitSeek() {
+                    audio.currentTime = parseFloat(seekBar.value) || 0;
+                    isScrubbing = false;
+                }
+                seekBar.addEventListener('change', commitSeek);
+                seekBar.addEventListener('mouseup', () => { isScrubbing = false; });
+                seekBar.addEventListener('touchend', () => { isScrubbing = false; });
+                seekBar.addEventListener('click', (e) => e.stopPropagation());
+
+                // Volume bar: adjust loudness live
+                volumeBar.addEventListener('input', function() {
+                    const vol = parseFloat(volumeBar.value);
+                    audio.volume = vol / 100;
+                    paintRange(volumeBar);
+                    volumeIcon.textContent = volumeIconFor(vol);
+                });
+                volumeBar.addEventListener('click', (e) => e.stopPropagation());
+                volumeIcon.textContent = volumeIconFor(parseFloat(volumeBar.value));
+
+                // Mute toggle by clicking the volume icon
+                volumeIcon.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (audio.volume > 0) {
+                        volumeIcon.dataset.prevVolume = volumeBar.value;
+                        volumeBar.value = 0;
+                    } else {
+                        volumeBar.value = volumeIcon.dataset.prevVolume || 80;
+                    }
+                    audio.volume = parseFloat(volumeBar.value) / 100;
+                    paintRange(volumeBar);
+                    volumeIcon.textContent = volumeIconFor(parseFloat(volumeBar.value));
+                });
+
+                // Tapping the song info (not the play button) keeps controls
+                // visible even when paused, so you can pre-set volume/seek.
+                song.querySelector('.song-info').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    song.classList.toggle('controls-open');
+                });
+            });
+
+            // Expandable love letter
+            const loveLetter = document.getElementById('loveLetter');
+            loveLetter.addEventListener('click', function() {
+                this.classList.toggle('expanded');
+            });
+            
+            // Add floating decorative elements
+            function addFloatingElements() {
+                for (let i = 0; i < 15; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = Math.random() * 100 + '%';
+                    heart.style.animationDelay = Math.random() * 5 + 's';
+                    document.body.appendChild(heart);
+                }
+                
+                for (let i = 0; i < 5; i++) {
+                    const teddy = document.createElement('div');
+                    teddy.classList.add('teddy-bear');
+                    teddy.innerHTML = '🧸';
+                    teddy.style.left = Math.random() * 100 + '%';
+                    teddy.style.top = Math.random() * 100 + '%';
+                    teddy.style.animationDelay = Math.random() * 5 + 's';
+                    document.body.appendChild(teddy);
+                }
+            }
+            
+            addFloatingElements();
+        });
+    </script>
+</body>
+</html>
